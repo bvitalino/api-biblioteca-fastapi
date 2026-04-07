@@ -1,58 +1,50 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
-from typing import List
 
 app = FastAPI()
 
-# Modelo do livro
+# Estrutura do livro
 class Livro(BaseModel):
     titulo: str
     autor: str
     ano: int
     disponivel: bool
 
+# Lista de armazenamento
+livros = []
 
-# Lista em memória 
-acervo: List[Livro] = []
+# Página inicial
+@app.get("/")
+def home():
+    return {"msg": "API da biblioteca rodando"}
 
-
-# 1 cadastrar livro
+# 1 - adicionar livro
 @app.post("/livro")
-def cadastrar_livro(livro: Livro):
-    acervo.append(livro)
-    return {"message": f"O livro {livro.titulo} foi adicionado ao acervo"}
+def adicionar_livro(livro: Livro):
+    livros.append(livro)
+    return {"msg": f"Livro '{livro.titulo}' cadastrado com sucesso"}
 
-
-# 2 listar livros
+# 2 - listar todos
 @app.get("/livros")
-def listar_livros():
-    return acervo
+def ver_livros():
+    return livros
 
-
-# 3 buscar livro por título
+# 3 - buscar por título
 @app.get("/livro/{titulo}")
-def buscar_livro(titulo: str):
-    for livro in acervo:
-        if livro.titulo.lower() == titulo.lower():
-            return livro
+def procurar_livro(titulo: str):
+    for item in livros:
+        if item.titulo.lower() == titulo.lower():
+            return item
+    return {"msg": "Livro não encontrado"}
 
-    return {"message": "Livro não encontrado"}
-
-
-# 4 filtrar disponibilidade
+# 4 - filtrar por disponibilidade
 @app.get("/livros/filtrar")
-def filtrar_disponibilidade(disponivel: bool):
+def filtrar(disponivel: bool):
+    filtrados = [item for item in livros if item.disponivel == disponivel]
+    return filtrados
 
-    resultado = []
-
-    for livro in acervo:
-        if livro.disponivel == disponivel:
-            resultado.append(livro)
-
-    return resultado
-
-
-# 5 endpoint extra
+# 5 - extra: total de livros
 @app.get("/livros/quantidade")
-def quantidade_livros():
-    return {"total_de_livros": len(acervo)}
+def total_livros():
+    quantidade = len(livros)
+    return {"total": quantidade}
